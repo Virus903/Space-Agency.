@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Космическое агентство «Орбита»</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(83, 130, 255, 0.25), transparent 30%),
+                radial-gradient(circle at 80% 10%, rgba(178, 96, 255, 0.22), transparent 28%),
+                linear-gradient(180deg, #050816 0%, #0b1028 55%, #050816 100%);
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(#ffffff 1px, transparent 1px),
+                radial-gradient(#8fb3ff 1px, transparent 1px);
+            background-size: 80px 80px, 130px 130px;
+            background-position: 0 0, 30px 40px;
+            opacity: 0.18;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            width: min(1120px, 92%);
+            margin: 0 auto;
+        }
+
+        header {
+            padding: 22px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(5, 8, 22, 0.65);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2f7cff, #9b5cff);
+            box-shadow: 0 0 25px rgba(93, 139, 255, 0.45);
+            font-size: 22px;
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        nav a {
+            color: #dbe7ff;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 40px;
+            padding: 78px 0 55px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-bottom: 18px;
+            padding: 8px 14px;
+            border: 1px solid rgba(143, 179, 255, 0.35);
+            border-radius: 999px;
+            color: #bcd2ff;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+        }
+
+        .hero h1 {
+            max-width: 720px;
+            font-size: clamp(36px, 6vw, 68px);
+            line-height: 1.05;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #8fb3ff;
+        }
+
+        .hero p {
+            max-width: 650px;
+            color: #c6d3f7;
+            font-size: 18px;
+            margin-bottom: 28px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 14px;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2f7cff, #8f5cff);
+            box-shadow: 0 12px 30px rgba(47, 124, 255, 0.28);
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .rocket-card {
+            min-height: 430px;
+            border-radius: 28px;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)),
+                radial-gradient(circle at 50% 70%, rgba(47, 124, 255, 0.3), transparent 35%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planet {
+            position: absolute;
+            width: 155px;
+            height: 155px;
+            right: -35px;
+            top: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f6b95b, #e26a6a 55%, #7c4dff);
+            box-shadow: 0 0 70px rgba(246, 185, 91, 0.25);
+        }
+
+        .planet::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 42px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            left: -35px;
+            top: 58px;
+            transform: rotate(-18deg);
+        }
+
+        .rocket {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 95px;
+            height: 190px;
+            transform: translate(-50%, -50%) rotate(18deg);
+            border-radius: 48px 48px 18px 18px;
+            background: linear-gradient(90deg, #dce8ff, #ffffff 45%, #9fb8e8);
+            box-shadow: 0 0 45px rgba(255, 255, 255, 0.2);
+        }
+
+        .rocket::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 26px;
+            width: 36px;
+            height: 36px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: #14265c;
+            border: 6px solid #7db0ff;
+        }
+
+        .rocket::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -72px;
+            width: 42px;
+            height: 95px;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 55% 55%;
+            background: linear-gradient(180deg, #ffe56a, #ff8a3d, transparent);
+            filter: blur(1px);
+        }
+
+        .wing-left,
+        .wing-right {
+            position: absolute;
+            bottom: 18px;
+            width: 40px;
+            height: 70px;
+            background: #2f7cff;
+        }
+
+        .wing-left {
+            left: -28px;
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        }
+
+        .wing-right {
+            right: -28px;
+            clip-path: polygon(0 0, 100% 100%, 0 100%);
+        }
+
+        .orbit-line {
+            position: absolute;
+            left: 36px;
+            right: 36px;
+            bottom: 48px;
+            height: 110px;
+            border: 1px solid rgba(143, 179, 255, 0.35);
+            border-radius: 50%;
+            transform: rotate(-12deg);
+        }
+
+        section {
+            margin: 30px 0;
+        }
+
+        .section-title {
+            margin-bottom: 18px;
+            font-size: 30px;
+        }
+
+        .section-text {
+            color: #c6d3f7;
+            max-width: 760px;
+            margin-bottom: 22px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            padding: 24px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 15px;
+            border-radius: 16px;
+            background: rgba(143, 179, 255, 0.15);
+            font-size: 24px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: #c6d3f7;
+        }
+
+        .mission {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .mission-photo {
+            min-height: 260px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.8) 0 3px, transparent 4px),
+                radial-gradient(circle at 25% 30%, rgba(143, 179, 255, 0.7) 0 2px, transparent 3px),
+                radial-gradient(circle at 75% 65%, rgba(255, 255, 255, 0.65) 0 2px, transparent 3px),
+                linear-gradient(135deg, #12245a, #2c174f);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-photo::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -120px;
+            width: 280px;
+            height: 280px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2f7cff, #101932);
+            box-shadow: inset -25px -25px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .mission-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .mission-item {
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mission-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .mission-item span {
+            color: #c6d3f7;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 17px 18px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            color: #ffffff;
+            background: rgba(47, 124, 255, 0.22);
+        }
+
+        td {
+            color: #dbe7ff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .contact-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .contact-card {
+            padding: 26px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(47, 124, 255, 0.2), rgba(143, 92, 255, 0.16));
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .contact-card p {
+            color: #dbe7ff;
+            margin-top: 8px;
+        }
+
+        footer {
+            margin-top: 58px;
+            padding: 26px 0;
+            color: #aebde5;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(5, 8, 22, 0.65);
+        }
+
+        @media (max-width: 860px) {
+            .topbar,
+            .hero,
+            .mission,
+            .contact-box {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                display: grid;
+            }
+
+            .hero {
+                padding-top: 46px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="container topbar">
+                <div class="logo">
+                    <div class="logo-icon">🚀</div>
+                    <div>Космическое агентство «Орбита»</div>
+                </div>
+                <nav>
+                    <a href="#about">О нас</a>
+                    <a href="#services">Направления</a>
+                    <a href="#missions">Миссии</a>
+                    <a href="#launches">Запуски</a>
+                    <a href="#contacts">Контакты</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="hero" id="about">
+                <div>
+                    <h1>Космос ближе, чем <span>кажется</span></h1>
+                    <p>
+                        Агентство «Орбита» занимается запуском ракет-носителей, разработкой спутников,
+                        подготовкой научных миссий и исследованием дальнего космоса.
+                    </p>
+                    <div class="buttons">
+                        <a class="btn btn-primary" href="#launches">Ближайшие запуски</a>
+                        <a class="btn btn-secondary" href="#services">Узнать подробнее</a>
+                    </div>
+                </div>
+
+                <div class="rocket-card" aria-label="Иллюстрация ракеты в космосе">
+                    <div class="planet"></div>
+                    <div class="orbit-line"></div>
+                    <div class="rocket">
+                        <div class="wing-left"></div>
+                        <div class="wing-right"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="services">
+                <h2 class="section-title">Основные направления</h2>
+                <p class="section-text">
+                    Сайт сделан как современный лендинг для космической организации.
+                </p>
+
+                <div class="grid">
+                    <article class="card">
+                        <div class="card-icon">🚀</div>
+                        <h3>Запуск ракет</h3>
+                        <p>Подготовка стартов, вывод спутников на орбиту и сопровождение космических аппаратов.</p>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-icon">🛰️</div>
+                        <h3>Спутниковые системы</h3>
+                        <p>Создание спутников связи, навигации, наблюдения за Землёй и научных платформ.</p>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-icon">🌌</div>
+                        <h3>Научные исследования</h3>
+                        <p>Изучение Луны, Марса, астероидов, дальнего космоса и атмосферы нашей планеты.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section id="missions">
+                <h2 class="section-title">Космические миссии</h2>
+                <div class="mission">
+                    <div class="mission-photo"></div>
+                    <div class="mission-list">
+                        <div class="mission-item">
+                            <strong>Лунная программа</strong>
+                            <span>Исследование поверхности Луны и подготовка автоматической станции.</span>
+                        </div>
+                        <div class="mission-item">
+                            <strong>Марсианская разведка</strong>
+                            <span>Запуск аппарата для изучения атмосферы и поверхности Марса.</span>
+                        </div>
+                        <div class="mission-item">
+                            <strong>Орбитальная связь</strong>
+                            <span>Создание группировки спутников для устойчивой передачи данных.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="launches">
+                <h2 class="section-title">Расписание ближайших запусков</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Миссия</th>
+                                <th>Ракета</th>
+                                <th>Цель запуска</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>12 июля 2026</td>
+                                <td>Орбита-1</td>
+                                <td>Союз-М</td>
+                                <td>Вывод спутника связи</td>
+                            </tr>
+                            <tr>
+                                <td>25 августа 2026</td>
+                                <td>Луна-М</td>
+                                <td>Ангара-А5</td>
+                                <td>Исследование поверхности Луны</td>
+                            </tr>
+                            <tr>
+                                <td>10 октября 2026</td>
+                                <td>Марс-Старт</td>
+                                <td>Протон-К</td>
+                                <td>Запуск исследовательского аппарата</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="contacts">
+                <h2 class="section-title">Контакты</h2>
+                <div class="contact-box">
+                    <div class="contact-card">
+                        <h3>Связь с агентством</h3>
+                        <p>Email: orbit-space@example.com</p>
+                        <p>Телефон: +7 (900) 123-45-67</p>
+                        <p>Адрес: г. Москва, Космический проспект, 1</p>
+                    </div>
+                    <div class="contact-card">
+                        <h3>Для партнёров</h3>
+                        <p>Принимаем заявки на запуск малых спутников, научные проекты и образовательные программы.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="container">
+                © 2026 Космическое агентство «Орбита».
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
